@@ -1,0 +1,9 @@
+{
+  "name": "pixel-art-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based pixel art image converter",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

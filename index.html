@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Lab — Pixel Art Studio</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#edf1fa;background:#111522;--panel:#1b2233;--border:#303b51;--muted:#9aa8bf;--accent:#7c8cff}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+.app{width:100%;max-width:none;margin:0;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:.12em;font-size:20px}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.btn{border:1px solid var(--border);background:#242e43;color:#edf1fa;padding:10px 14px;border-radius:9px;font-weight:650;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.active{border-color:var(--accent);background:#343d67}
+.drop{display:block;width:100%;border:2px dashed #45516c;border-radius:14px;padding:25px;text-align:center;cursor:pointer;background:#171e2d;margin-bottom:18px}.drop:hover{border-color:var(--accent)}.drop strong{display:block;margin:7px}.muted{color:var(--muted);font-size:12px}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.preview-wrap{min-width:0}.preview-head{display:flex;justify-content:space-between;font-size:12px;font-weight:750;margin-bottom:8px}.preview{height:310px;position:relative;border-radius:12px;overflow:auto;display:flex;align-items:center;justify-content:center;background-color:#929292;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%),linear-gradient(-45deg,#bbb 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#bbb 75%),linear-gradient(-45deg,transparent 75%,#bbb 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.preview canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;color:#ffffff;font-size:21px;text-align:center;padding:12px}
+.status{display:flex;justify-content:space-between;gap:12px;margin:10px 0 18px}
+.layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;min-width:0}.panel h2{font-size:13px;letter-spacing:.08em;margin:0 0 15px}.control{margin:13px 0}.label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:7px}.label output{font-weight:700}input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--border);border-radius:7px;background:#222b40;vertical-align:middle}input[type=text],select{background:#111827;color:#edf1fa;border:1px solid var(--border);border-radius:8px;padding:9px;width:100%;min-width:0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices .btn{flex:1}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}.footer{color:var(--muted);font-size:11px;text-align:center;padding:20px}
+@media(max-width:760px){.app{padding:14px}.preview-grid{grid-template-columns:1fr}.preview{height:250px}.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.top .actions{display:flex;width:100%}.top .actions button{flex:1}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top"><div><div class="brand">PIXEL LAB <span style="font-weight:400;color:var(--muted)">/ IMAGE PROCESSOR</span></div><div class="sub">Turn any image into pixel art — locally in your browser.</div></div><div class="actions row"><button class="btn" id="reset">Reset settings</button><button class="btn primary" id="download" disabled>↓ Export image</button></div></header>
+<div class="drop" id="dropzone"><div style="font-size:30px">▧</div><strong>Drop an image here or click to upload</strong><span class="muted">PNG, JPG, WEBP · Your image never leaves your device</span><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<section class="preview-grid">
+ <div class="preview-wrap"><div class="preview-head"><span>ORIGINAL</span><span class="muted" id="original-size">—</span></div><div class="preview"><canvas id="original"></canvas><span class="empty" id="original-empty">No image loaded</span></div></div>
+ <div class="preview-wrap"><div class="preview-head"><span>PIXEL ART RESULT</span><span class="muted" id="result-size">—</span></div><div class="preview" id="result-preview"><canvas id="result"></canvas><span class="empty" id="result-empty">Preview appears here</span></div></div>
+</section>
+<div class="status muted"><span id="status">Upload an image to begin.</span><span id="pick-state">Ready</span></div>
+<section class="layout">
+ <div class="panel"><h2>01 / PIXELATION</h2>
+  <div class="control"><div class="label"><label for="pixel">Pixel size</label><output id="pixel-val">8 px</output></div><input id="pixel" type="range" min="1" max="48" value="8"><div class="choices" style="margin-top:10px"><button class="btn preset" data-v="3">Fine</button><button class="btn preset active" data-v="8">Medium</button><button class="btn preset" data-v="16">Retro</button><button class="btn preset" data-v="28">Chunky</button></div></div>
+  <div class="control"><div class="label"><label for="scale">Output scale</label><output id="scale-val">3×</output></div><input id="scale" type="range" min="1" max="8" value="3"><p class="hint">Enlarges the pixel art without smoothing the pixel edges.</p></div>
+ </div>
+ <div class="panel"><h2>02 / COLOR ADJUSTMENTS</h2>
+  <div class="control"><div class="label"><label for="brightness">Brightness</label><output id="brightness-val">0</output></div><input id="brightness" type="range" min="-100" max="100" value="0"></div>
+  <div class="control"><div class="label"><label for="contrast">Contrast</label><output id="contrast-val">0</output></div><input id="contrast" type="range" min="-100" max="100" value="0"></div>
+  <div class="control"><div class="label"><label for="saturation">Saturation</label><output id="saturation-val">100%</output></div><input id="saturation" type="range" min="0" max="200" value="100"></div>
+  <div class="control"><div class="label"><label for="hue">Hue shift</label><output id="hue-val">0°</output></div><input id="hue" type="range" min="-180" max="180" value="0"></div>
+  <div class="control"><div class="label"><label for="gamma">Gamma</label><output id="gamma-val">1.0</output></div><input id="gamma" type="range" min="40" max="200" value="100"></div>
+  <div class="control"><div class="label"><label for="opacity">Opacity</label><output id="opacity-val">100%</output></div><input id="opacity" type="range" min="0" max="100" value="100"></div>
+  <div class="choices"><button class="btn filter active" data-filter="none">Normal</button><button class="btn filter" data-filter="grayscale">Grayscale</button><button class="btn filter" data-filter="sepia">Sepia</button><button class="btn filter" data-filter="duotone">Duotone</button><button class="btn filter" data-filter="invert">Invert</button></div>
+  <div class="row control hidden" id="duotone-controls"><label class="muted">Shadow <input type="color" id="shadow" value="#222244"></label><label class="muted">Highlight <input type="color" id="highlight" value="#ffcc88"></label></div>
+  <div class="control"><div class="label"><label for="tint">Tint strength</label><output id="tint-val">0%</output></div><div class="row"><input type="color" id="tint-color" value="#ff6688"><input id="tint" type="range" min="0" max="100" value="0"></div></div>
+ </div>
+ <div class="panel"><h2>03 / BACKGROUND REMOVAL</h2>
+  <div class="choices"><button class="btn bgmode active" data-mode="none">Off</button><button class="btn bgmode" data-mode="smart">Smart corners</button><button class="btn bgmode" data-mode="color">By color</button></div>
+  <div id="bg-none" class="hint">Background removal is disabled.</div>
+  <div id="bg-smart" class="hidden"><p class="hint">Samples the image corners and removes similar connected pixels. Best for solid or fairly uniform backgrounds.</p><div class="control"><div class="label"><label for="smart-tolerance">Color tolerance</label><output id="smart-tolerance-val">35</output></div><input id="smart-tolerance" type="range" min="0" max="150" value="35"></div><label class="hint"><input type="checkbox" id="all-corners" checked> Sample all four corners</label></div>
+  <div id="bg-color" class="hidden"><p class="hint">Choose a color manually, or use the eyedropper to sample it from the image.</p><div class="row control"><label class="muted">Target color<input type="color" id="target-color" value="#ffffff"></label><button class="btn" id="pick-color">◎ Pick from preview</button></div><div class="control"><div class="label"><label for="color-tolerance">Color tolerance</label><output id="color-tolerance-val">30</output></div><input id="color-tolerance" type="range" min="0" max="180" value="30"></div><label class="hint"><input type="checkbox" id="color-edge"> Only remove connected pixels touching image edges</label></div>
+  <div class="control"><div class="label"><label for="edge-softness">Edge softness</label><output id="edge-softness-val">0</output></div><input id="edge-softness" type="range" min="0" max="80" value="0"><p class="hint">Softens the color-removal boundary. Smart mode uses a simple edge feather.</p></div>
+  <button class="btn" id="clear-bg">Clear background removal</button>
+ </div>
+ <div class="panel"><h2>04 / EXPORT SETTINGS</h2>
+  <div class="row control"><label class="muted">Format<select id="format"><option value="image/png">PNG — transparent</option><option value="image/webp">WEBP</option><option value="image/jpeg">JPEG — white background</option></select></label><label class="muted">Filename<input id="filename" type="text" value="pixel-art"></label></div>
+  <label class="hint"><input type="checkbox" id="keep-transparency" checked> Preserve transparency (PNG / WEBP)</label>
+  <p class="hint">The exported image uses the full pixel-art resolution, not the preview size.</p><button class="btn primary" style="width:100%;margin-top:14px" id="export-bottom" disabled>↓ Download Pixel Art</button>
+ </div>
+</section>
+<footer class="footer" aria-label="Creator credit">
+  <div style="font-weight:800;letter-spacing:.16em;color:#edf1fa;font-size:12px">PIXEL LAB</div>
+  <div style="margin-top:7px">Designed &amp; developed by <strong style="color:#aebaff">Vincent</strong></div>
+  <div style="margin-top:5px;font-size:10px;letter-spacing:.04em">A tiny studio for big pixel ideas.</div>
+</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
